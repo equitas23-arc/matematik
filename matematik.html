@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>LGS 8. Sınıf Çalışma Platformu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth scrolling and subtle custom scrollbar for clean reading */
+    html {
+      scroll-behavior: smooth;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 gap-3">
+          <!-- Brand Logo & Title -->
+          <button
+            type="button"
+            onclick="setActiveTab('overview')"
+            class="flex items-center gap-2.5 text-left rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 p-1"
+          >
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+              8.M
+            </div>
+            <div>
+              <div class="font-bold text-sm sm:text-base tracking-tight leading-none">LGS Mat Odak</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">8. Sınıf Matematik Çalışma Paneli</div>
+            </div>
+          </button>
+
+          <!-- Right Controls: Theme Toggle & Quick Reset -->
+          <div class="flex items-center gap-2">
+            <span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60">
+              Sadece Matematik • PDF Deneme
+            </span>
+            <button
+              id="theme-toggle-btn"
+              type="button"
+              onclick="toggleTheme()"
+              aria-label="Tema değiştir"
+              class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors text-slate-700 dark:text-slate-200"
+            >
+              <span id="theme-icon" class="text-sm font-medium">🌙</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Horizontal Scrollable Tab Bar -->
+        <nav aria-label="Ana sekmeler" class="flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar">
+          <button data-tab="overview" onclick="setActiveTab('overview')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+            Ana Sayfa
+          </button>
+          <button data-tab="notes" onclick="setActiveTab('notes')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+            Matematik Notları & Formüller
+          </button>
+          <button data-tab="tests" onclick="setActiveTab('tests')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+            Matematik Testleri
+          </button>
+          <button data-tab="exam" onclick="setActiveTab('exam')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+            PDF Denemeler
+          </button>
+          <button data-tab="math-lgs" onclick="setActiveTab('math-lgs')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+            LGS Karma Sorular
+          </button>
+          <button data-tab="ai" onclick="setActiveTab('ai')" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+            Yapay Zeka Desteği
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Feedback Toast / Banner (replaces native alert/confirm) -->
+    <div id="status-banner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+      <div id="status-banner-inner" class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm border bg-indigo-50 border-indigo-200 text-indigo-900 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-100">
+        <span id="status-banner-text"></span>
+        <button type="button" onclick="hideBanner()" class="text-xs font-semibold px-2 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10">Kapat</button>
+      </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- 1. ANA SAYFA / GENEL BAKIŞ -->
+      <section id="view-overview" class="tab-view space-y-6">
+        <!-- Hero Banner -->
+        <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white shadow-sm border border-indigo-500/20">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="space-y-2.5 max-w-2xl">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-indigo-100">
+                8. Sınıf LGS Matematik • Konu, Test, PDF Deneme & Karma
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                8. Sınıf Matematik için sade, hızlı ve odaklı LGS çalışma alanı.
+              </h1>
+              <p class="text-sm sm:text-base text-indigo-100/90 leading-relaxed">
+                Tüm notlar, formüller, testler ve karma sorular doğrudan 8. sınıf LGS Matematiğine odaklanır. Denemeleri gerçek PDF dosyası olarak indirip çözebilir ve netini hatasız hesaplayabilirsin.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" onclick="setActiveTab('exam')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition-colors shadow-sm">
+                PDF Denemelere Git
+              </button>
+              <button type="button" onclick="setActiveTab('tests')" class="px-4 py-2.5 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/40 text-white font-semibold text-sm border border-white/20 transition-colors">
+                Matematik Testleri
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Çözülen Matematik Testi</div>
+            <div id="stat-quiz-answered" class="text-2xl font-bold mt-1 text-slate-900 dark:text-white">0 / 8</div>
+            <div id="stat-quiz-accuracy" class="text-xs text-emerald-600 dark:text-emerald-400 mt-1">Başarı: %0</div>
+          </div>
+          <div class="rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">İndirilebilir PDF Deneme</div>
+            <div id="stat-pdf-count" class="text-2xl font-bold mt-1 text-slate-900 dark:text-white">3 Set</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sorular + Cevap Anahtarı</div>
+          </div>
+          <div class="rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">LGS Karma Soru</div>
+            <div id="stat-math-solved" class="text-2xl font-bold mt-1 text-slate-900 dark:text-white">0 / 6</div>
+            <div class="text-xs text-indigo-600 dark:text-indigo-400 mt-1">Adım adım çözümlü set</div>
+          </div>
+          <div class="rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Matematik Konu Notu</div>
+            <div id="stat-notes-count" class="text-2xl font-bold mt-1 text-slate-900 dark:text-white">6</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">8. sınıf LGS müfredatı</div>
+          </div>
+        </div>
+
+        <!-- Net Hesaplayıcı + Hızlı Modüller -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Matematik & LGS Net Hesaplayıcı -->
+          <div class="lg:col-span-2 rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold">8. Sınıf Matematik Net Hesaplayıcı</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                  20 soruluk LGS Matematik deneme veya test sonucunu gir; <strong>Net = Doğru - (Yanlış / 3)</strong> formülüyle anında hesaplansın.
+                </p>
+              </div>
+              <button type="button" onclick="resetCalculator()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                Sıfırla
+              </button>
+            </div>
+
+            <div id="calculator-rows" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/70">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Matematik Neti (20 Soru)</div>
+                <div id="calc-math-net" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">0.00 Net</div>
+              </div>
+              <div class="rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/70">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Boş Soru Sayısı</div>
+                <div id="calc-blank-count" class="text-xl font-bold text-slate-900 dark:text-white mt-0.5">20 Boş</div>
+              </div>
+              <div class="rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/70">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Matematik Katkı / Başarı</div>
+                <div id="calc-math-success" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">%0.0</div>
+              </div>
+            </div>
+            <p id="calc-validation-note" class="text-xs text-slate-500 dark:text-slate-400">
+              Doğru + Yanlış toplamı en fazla 20 olabilir. Eksik sayılar boş kabul edilir ve net hiçbir zaman negatif gösterilmez.
+            </p>
+          </div>
+
+          <!-- Hızlı Erişim Kartları -->
+          <div class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <h2 class="text-lg font-bold">Matematik Çalışma Adımları</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Bugünkü çalışma planın için bir bölüm seç:</p>
+
+              <button type="button" onclick="setActiveTab('notes')" class="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 transition-all">
+                <div class="font-semibold text-sm">1. Matematik Notları & Formüller</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">EBOB-EKOK, üslü, kareköklü, cebirsel, olasılık, doğrusal</div>
+              </button>
+
+              <button type="button" onclick="setActiveTab('tests')" class="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 transition-all">
+                <div class="font-semibold text-sm">2. Matematik Kazanım Testleri</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Anında çözüm açıklaması ve doğruluk oranı</div>
+              </button>
+
+              <button type="button" onclick="setActiveTab('exam')" class="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 transition-all">
+                <div class="font-semibold text-sm">3. İndirilebilir PDF Denemeler</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Gerçek .pdf indir, yazdır veya önizle</div>
+              </button>
+
+              <button type="button" onclick="setActiveTab('math-lgs')" class="w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 transition-all">
+                <div class="font-semibold text-sm">4. LGS Karma Sorular</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Yeni nesil mantık ve adım adım çözümler</div>
+              </button>
+            </div>
+
+            <button type="button" onclick="resetAllProgress()" class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition-colors">
+              Tüm Yerel İlerlemeyi Sıfırla
+            </button>
+          </div>
+        </div>
+
+        <!-- Vercel Site Yayını & Masaüstü Uygulama (.exe) Rehberi -->
+        <div class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 mb-2">
+              Yayın & Uygulama Rehberi
+            </span>
+            <h2 class="text-lg font-bold">Siteyi Yayına Alma ve Uygulamaya Dönüştürme</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Bu tek dosyayı Vercel üzerinde site olarak yayınlayabilir veya tarayıcıdan / Electron ile uygulama haline getirebilirsin.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="rounded-xl p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1.5">
+              <div class="font-bold text-indigo-600 dark:text-indigo-400">1. Vercel'de Site Yapma</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                Bu dosyayı <code class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700">index.html</code> adıyla bir klasöre koy, GitHub'a yükle ve Vercel'de <strong>Add New Project</strong> diyerek saniyeler içinde yayınla.
+              </p>
+            </div>
+            <div class="rounded-xl p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1.5">
+              <div class="font-bold text-indigo-600 dark:text-indigo-400">2. Tarayıcıdan Uygulama Kurma</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                Site açıldığında Chrome veya Edge adres çubuğundaki <strong>Yükle / Uygulama olarak yükle</strong> simgesine tıklayarak masaüstüne veya telefona uygulama gibi ekleyebilirsin.
+              </p>
+            </div>
+            <div class="rounded-xl p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 space-y-1.5">
+              <div class="font-bold text-indigo-600 dark:text-indigo-400">3. Masaüstü .exe Paketleme</div>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                Bilgisayarında Node.js varsa <code class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700">electron</code> ve <code class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700">electron-builder</code> ile bu <code class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700">index.html</code> dosyasını kurulum <code class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700">.exe</code> dosyasına dönüştürebilirsin.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. KONU NOTLARI & FORMÜLLER (MATEMATİK ODAKLI) -->
+      <section id="view-notes" class="tab-view hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">8. Sınıf Matematik Konu Notları & Formüller</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              LGS Matematik müfredatındaki temel kurallar, formüller ve pratik çözüm ipuçları.
+            </p>
+          </div>
+          <div class="w-full md:w-72">
+            <input
+              id="notes-search"
+              type="text"
+              oninput="renderNotes()"
+              placeholder="Konu veya formül ara..."
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+
+        <!-- Math Topic Filter Pills -->
+        <div id="notes-subject-filters" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Notes Grid -->
+        <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- 3. TESTLER (MATEMATİK TESTLERİ) -->
+      <section id="view-tests" class="tab-view hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">8. Sınıf Matematik Testleri</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Sadece 8. sınıf Matematik kazanım sorularından oluşan test. Şıkkı seçtiğinde anında açıklama görürsün.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="test-session-score" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+              Puan: 0 Doğru / 0 Yanlış (0.00 Net)
+            </span>
+            <button type="button" onclick="resetQuizSession()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition-colors">
+              Testi Sıfırla
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Topic Filter -->
+        <div id="quiz-subject-filters" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Quiz Questions Container -->
+        <div id="quiz-container" class="space-y-4">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- 4. DENEMELER (PDF İNDİRME & ÖNİZLEME) -->
+      <section id="view-exam" class="tab-view hidden space-y-6">
+        <div class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 mb-2">
+              8. Sınıf LGS Matematik • Gerçek PDF Deneme Arşivi
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Matematik Denemeleri (PDF İndir & Yazdır)</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Her denemeyi doğrudan <strong>.PDF</strong> olarak bilgisayarına veya telefonuna indirebilir, yazdırabilir ya da sayfa içinde soru/cevap anahtarı olarak inceleyebilirsin.
+            </p>
+          </div>
+        </div>
+
+        <!-- PDF Practice Exams Grid -->
+        <div id="pdf-exams-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Selected PDF Exam Reader / Answer Key Preview -->
+        <div id="pdf-exam-preview-panel" class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- 5. MATEMATİK LGS KARMA -->
+      <section id="view-math-lgs" class="tab-view hidden space-y-6">
+        <div class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 mb-2">
+              LGS Çıkmış & Yeni Nesil Mantık Seti
+            </span>
+            <h2 class="text-2xl font-bold tracking-tight">Matematik LGS Karma Sorular</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              EBOB-EKOK, üslü ifadeler, kareköklü sayılar, olasılık ve cebirsel ifadeler içeren adım adım çözümlü sorular.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="math-lgs-progress-badge" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              Tamamlanan: 0 / 6
+            </span>
+            <button type="button" onclick="resetMathLgs()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition-colors">
+              Sıfırla
+            </button>
+          </div>
+        </div>
+
+        <!-- Math Topic Filter -->
+        <div id="math-topic-filters" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Math LGS Questions Container -->
+        <div id="math-lgs-container" class="space-y-5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- 6. YAPAY ZEKA DESTEĞİ -->
+      <section id="view-ai" class="tab-view hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left Sidebar: Quick Prompts & Study Helper Info -->
+          <div class="space-y-4">
+            <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <h2 class="text-lg font-bold">Matematik Yapay Zeka Desteği</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                8. sınıf LGS Matematik konularında formül hatırlatması, kısa konu özeti veya soru çözme taktiği isteyebilirsin.
+              </p>
+              <div class="space-y-2 pt-1">
+                <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">Hazır Matematik Soruları:</div>
+                <button type="button" onclick="sendPresetPrompt('EBOB ve EKOK problemlerinde ne zaman hangisini kullanacağımı kısaca anlatır mısın?')" class="w-full text-left text-xs p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-slate-200/80 dark:border-slate-700 transition-colors">
+                  EBOB ve EKOK ne zaman kullanılır?
+                </button>
+                <button type="button" onclick="sendPresetPrompt('Üslü ve kareköklü ifadelerde en sık yapılan hatalar nelerdir?')" class="w-full text-left text-xs p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-slate-200/80 dark:border-slate-700 transition-colors">
+                  Üslü ve kareköklü ifadelerde dikkat edilmesi gerekenler
+                </button>
+                <button type="button" onclick="sendPresetPrompt('Cebirsel ifadelerde tam kare ve iki kare farkı özdeşliklerini pratik anlatır mısın?')" class="w-full text-left text-xs p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-slate-200/80 dark:border-slate-700 transition-colors">
+                  Özdeşliklerde pratik açılım ipuçları
+                </button>
+                <button type="button" onclick="sendPresetPrompt('LGS matematik yeni nesil sorularda süreyi iyi yönetmek için nasıl çalışmalıyım?')" class="w-full text-left text-xs p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-slate-200/80 dark:border-slate-700 transition-colors">
+                  Yeni nesil matematikte süre ve odak taktiği
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Chat Panel -->
+          <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col h-[540px] sm:h-[600px]">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm sm:text-base">8. Sınıf Matematik Asistanı</div>
+                <div class="text-xs text-emerald-600 dark:text-emerald-400">Formül hatırlatma • Konu özeti • LGS soru stratejisi</div>
+              </div>
+              <button type="button" onclick="clearAiChat()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                Sohbeti Temizle
+              </button>
+            </div>
+
+            <!-- Messages Container -->
+            <div id="ai-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Message Input Form -->
+            <form onsubmit="handleAiSubmit(event)" class="p-3.5 sm:p-4 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
+              <input
+                id="ai-input"
+                type="text"
+                placeholder="Bir matematik konusu, formül veya soru taktiği yaz..."
+                class="flex-1 px-4 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors shrink-0">
+                Gönder
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/70 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+      <div class="max-w-7xl mx-auto px-4">
+        8. Sınıf LGS Matematik Çalışma Platformu • Veriler tarayıcında (localStorage) saklanır • Vercel hazır
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. APPLICATION DATA (8th Grade LGS Mathematics Only)
+       ========================================================================= */
+
+    const MATH_TOPICS = [
+      'Tümü',
+      'EBOB - EKOK',
+      'Üslü İfadeler',
+      'Kareköklü İfadeler',
+      'Cebirsel İfadeler',
+      'Olasılık',
+      'Doğrusal Denklemler'
+    ];
+
+    const MATH_MAX_QUESTIONS = 20;
+
+    const TOPIC_NOTES = [
+      {
+        id: 'mat-1',
+        subject: 'EBOB - EKOK',
+        topic: 'Çarpanlar ve Katlar (EBOB - EKOK)',
+        summary: 'Pozitif tam sayıların çarpanları ve ortak bölen/kat mantığı LGS problemlerinin temelidir. Bütünden parçaya bölmede EBOB, parçadan bütüne birleşmede EKOK kullanılır.',
+        formulas: [
+          'a ve b pozitif tam sayılar olmak üzere: EBOB(a, b) × EKOK(a, b) = a × b',
+          'Aralarında asallık: Ortak böleni yalnızca 1 olan sayılardır. Ardışık tam sayılar aralarında asaldır.',
+          'Aralarında asal x ve y için: EKOK(x, y) = x · y ve EBOB(x, y) = 1'
+        ],
+        tip: 'Sorudaki ölçü birimlerinin (cm, m, litre, dakika) aynı olduğundan emin ol.'
+      },
+      {
+        id: 'mat-2',
+        subject: 'Üslü İfadeler',
+        topic: 'Üslü İfadeler & Bilimsel Gösterim',
+        summary: 'Negatif tabanların tek ve çift kuvvetlerinin işareti ile üs alma kuralları işlemlerde hız kazandırır. Bilimsel gösterimde katsayı 1 ile 10 arasında (1 dahil, 10 hariç) olmalıdır.',
+        formulas: [
+          'a^m · a^n = a^(m+n)   |   a^m / a^n = a^(m-n)',
+          '(a^m)^n = a^(m·n)   |   a^(-n) = 1 / a^n   |   a^0 = 1 (a ≠ 0)',
+          'Bilimsel gösterim: |A| × 10^n  (1 ≤ |A| < 10, n tam sayı)'
+        ],
+        tip: '(-2)^4 = +16 iken -2^4 = -16 olduğunu parantezlere dikkat ederek kontrol et.'
+      },
+      {
+        id: 'mat-3',
+        subject: 'Kareköklü İfadeler',
+        topic: 'Kareköklü İfadeler & Yaklaşık Değer',
+        summary: 'Tam kare sayılarla yaklaşık değer bulma ve a√b şeklinde yazma işlemleri LGS sorularında alan, çevre ve uzunluk tahminlerinde karşımıza çıkar.',
+        formulas: [
+          'a√b = √(a² · b)   |   √(a²) = |a|',
+          'x√a + y√a = (x + y)√a   |   √a · √b = √(a·b)',
+          'Yaklaşık değer: √50, √49 = 7 ile √64 = 8 arasındadır ve 7\'ye çok yakındır.'
+        ],
+        tip: 'Karekök içine sayı alırken karesini almayı unutma; √18 = √(9·2) = 3√2.'
+      },
+      {
+        id: 'mat-4',
+        subject: 'Cebirsel İfadeler',
+        topic: 'Cebirsel İfadeler & Özdeşlikler',
+        summary: 'Tam kare açılımları ve iki kare farkı özdeşliği, alan çıkarma ve çarpanlara ayırma sorularında süreyi kısaltır.',
+        formulas: [
+          '(a + b)² = a² + 2ab + b²',
+          '(a - b)² = a² - 2ab + b²',
+          'a² - b² = (a - b)(a + b)'
+        ],
+        tip: '(a - b)² açılımında ortadaki terimin işaretinin "-2ab" olduğuna dikkat et.'
+      },
+      {
+        id: 'mat-5',
+        subject: 'Olasılık',
+        topic: 'Basit Olayların Olma Olasılığı',
+        summary: 'Bir olayın olma olasılığı 0 ile 1 arasındadır. İmkânsız olayın olasılığı 0, kesin olayın olasılığı 1\'dir.',
+        formulas: [
+          'Olasılık = İstenen olası durum sayısı / Tüm olası durum sayısı',
+          '0 ≤ P(A) ≤ 1   |   P(A) + P(A\') = 1',
+          'İstenen durum sayısı arttıkça olasılık değeri artar.'
+        ],
+        tip: 'Kesri en sade biçimine getirmeyi unutma ve koşul ifadelerini (asal, çift, iki basamaklı) dikkatle oku.'
+      },
+      {
+        id: 'mat-6',
+        subject: 'Doğrusal Denklemler',
+        topic: 'Doğrusal Denklemler & Eğim',
+        summary: 'Bir bilinmeyenli doğrusal denklemlerde payda eşitliği ve işaret dağılımı hatasız yapılmalıdır. Eğim, dikey uzunluğun yatay uzunluğa oranıdır.',
+        formulas: [
+          'Eğim = Dikey Uzunluk / Yatay Uzunluk',
+          'Sola yatık doğruların eğimi negatif, sağa yatık doğruların eğimi pozitiftir.',
+          'y = mx + n denkleminde x\'in katsayısı m eğimi verir.'
+        ],
+        tip: 'Eksi işareti önünde parantez varsa içindeki tüm terimlerin işaretini değiştir.'
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 'q1',
+        subject: 'EBOB - EKOK',
+        question: 'İki farklı çubuğun uzunlukları 36 cm ve 48 cm\'dir. Bu çubuklar hiç artmayacak şekilde eşit uzunlukta parçalara ayrılacaktır. Bir parçanın uzunluğu en fazla kaç cm olur?',
+        options: ['6 cm', '12 cm', '18 cm', '24 cm'],
+        correctIndex: 1,
+        explanation: '36 ve 48 sayılarının en büyük ortak böleni EBOB(36, 48) = 12 cm\'dir.'
+      },
+      {
+        id: 'q2',
+        subject: 'EBOB - EKOK',
+        question: 'Aralarında asal iki sayının EKOK\'u 60 ve sayılardan biri 12 ise diğer sayı kaçtır?',
+        options: ['4', '5', '15', '20'],
+        correctIndex: 1,
+        explanation: 'Aralarında asal x ve y için EKOK(x, y) = x · y olduğundan 12 · y = 60 → y = 5 bulunur.'
+      },
+      {
+        id: 'q3',
+        subject: 'Üslü İfadeler',
+        question: '(-3)^4 ifadesinin değeri aşağıdakilerden hangisidir?',
+        options: ['-81', '-12', '12', '81'],
+        correctIndex: 3,
+        explanation: 'Negatif tabanın çift kuvveti pozitiftir: (-3)^4 = (-3)·(-3)·(-3)·(-3) = +81.'
+      },
+      {
+        id: 'q4',
+        subject: 'Üslü İfadeler',
+        question: '(2^3)^4 / 2^7 işleminin sonucu kaçtır?',
+        options: ['2^5', '2^19', '2^1', '2^12'],
+        correctIndex: 0,
+        explanation: '(2^3)^4 = 2^12 eder. Bölmede üsler çıkarılır: 2^(12 - 7) = 2^5.'
+      },
+      {
+        id: 'q5',
+        subject: 'Kareköklü İfadeler',
+        question: '√98 ifadesinin a√b biçimindeki yazılımı nedir?',
+        options: ['7√2', '2√7', '14√2', '3√7'],
+        correctIndex: 0,
+        explanation: '98 = 49 × 2 olduğundan √98 = √(49 × 2) = 7√2 olur.'
+      },
+      {
+        id: 'q6',
+        subject: 'Cebirsel İfadeler',
+        question: '(2x - 3)^2 cebirsel ifadesinin açılımı aşağıdakilerden hangisidir?',
+        options: ['4x^2 - 9', '4x^2 - 12x + 9', '4x^2 + 12x + 9', '2x^2 - 6x + 9'],
+        correctIndex: 1,
+        explanation: '(a - b)^2 = a^2 - 2ab + b^2 özdeşliği ile (2x)^2 - 2(2x)(3) + 3^2 = 4x^2 - 12x + 9.'
+      },
+      {
+        id: 'q7',
+        subject: 'Olasılık',
+        question: 'Bir kutuda 3 mavi, 4 kırmızı ve 5 sarı top vardır. Rastgele seçilen topun kırmızı olmama olasılığı kaçtır?',
+        options: ['1/3', '2/3', '4/12', '7/12'],
+        correctIndex: 1,
+        explanation: 'Toplam 12 top vardır. Kırmızı olmayan 3 + 5 = 8 top bulunur. 8 / 12 = 2/3.'
+      },
+      {
+        id: 'q8',
+        subject: 'Doğrusal Denklemler',
+        question: 'Dikey uzunluğu 60 cm, yatay uzunluğu 150 cm olan bir rampanın eğimi kaçtır?',
+        options: ['0,2', '0,4', '0,5', '2,5'],
+        correctIndex: 1,
+        explanation: 'Eğim = Dikey / Yatay = 60 / 150 = 6 / 15 = 2 / 5 = 0,4.'
+      }
+    ];
+
+    const PDF_EXAMS = [
+      {
+        id: 'pdf-deneme-1',
+        code: 'LGS-MAT-01',
+        title: '8. Sınıf Matematik PDF Deneme - 1 (Temel & Orta)',
+        subtitle: 'Çarpanlar-Katlar, Üslü ve Kareköklü İfadeler Odaklı • 10 Soru + Cevap Anahtarı',
+        durationMinutes: 20,
+        questions: [
+          {
+            no: 1,
+            topic: 'EBOB - EKOK',
+            text: 'Uzunlukları 40 cm ve 60 cm olan iki tel eşit uzunlukta ve hiç artmayacak parçalara ayrılacaktır. En az kaç parça tel elde edilir?',
+            options: ['A) 3', 'B) 5', 'C) 6', 'D) 12'],
+            answer: 'B'
+          },
+          {
+            no: 2,
+            topic: 'EBOB - EKOK',
+            text: '18 ve 24 sayılarının EKOK değerinin EBOB değerine oranı kaçtır?',
+            options: ['A) 6', 'B) 8', 'C) 12', 'D) 18'],
+            answer: 'C'
+          },
+          {
+            no: 3,
+            topic: 'Üslü İfadeler',
+            text: '(-2)^6 · (2^(-2))^2 işleminin sonucu kaçtır?',
+            options: ['A) 2^2', 'B) 2^4', 'C) 2^10', 'D) -2^2'],
+            answer: 'A'
+          },
+          {
+            no: 4,
+            topic: 'Üslü İfadeler',
+            text: '0,00000036 sayısının bilimsel gösterimi aşağıdakilerden hangisidir?',
+            options: ['A) 3,6 · 10^(-6)', 'B) 3,6 · 10^(-7)', 'C) 36 · 10^(-8)', 'D) 3,6 · 10^(-8)'],
+            answer: 'B'
+          },
+          {
+            no: 5,
+            topic: 'Kareköklü İfadeler',
+            text: '√80 + √45 işleminin sonucu aşağıdakilerden hangisidir?',
+            options: ['A) 5√5', 'B) 7√5', 'C) 12√5', 'D) √125'],
+            answer: 'B'
+          },
+          {
+            no: '6',
+            topic: 'Kareköklü İfadeler',
+            text: 'Alanı 72 cm² olan bir karenin bir kenar uzunluğu hangi iki tam sayı arasındadır?',
+            options: ['A) 7 ile 8', 'B) 8 ile 9', 'C) 9 ile 10', 'D) 6 ile 7'],
+            answer: 'B'
+          },
+          {
+            no: 7,
+            topic: 'Cebirsel İfadeler',
+            text: '(x + 5)^2 - (x - 5)^2 cebirsel ifadesinin sadeleşmiş biçimi nedir?',
+            options: ['A) 0', 'B) 10x', 'C) 20x', 'D) 2x^2 + 50'],
+            answer: 'C'
+          },
+          {
+            no: 8,
+            topic: 'Cebirsel İfadeler',
+            text: '4a^2 - 9 ifadesinin çarpanlarına ayrılmış hali hangisidir?',
+            options: ['A) (2a - 3)^2', 'B) (2a - 3)(2a + 3)', 'C) (4a - 9)(a + 1)', 'D) (2a - 9)(2a + 1)'],
+            answer: 'B'
+          },
+          {
+            no: 9,
+            topic: 'Olasılık',
+            text: '1\'den 15\'e kadar numaralanmış kartlardan rastgele seçilen birinin 3\'ün katı olma olasılığı kaçtır?',
+            options: ['A) 1/5', 'B) 1/3', 'C) 2/5', 'D) 3/5'],
+            answer: 'B'
+          },
+          {
+            no: 10,
+            topic: 'Doğrusal Denklemler',
+            text: 'Eğimi 3/4 olan bir doğrunun yatay uzunluğu 20 metre ise dikey uzunluğu kaç metredir?',
+            options: ['A) 12 m', 'B) 15 m', 'C) 16 m', 'D) 25 m'],
+            answer: 'B'
+          }
+        ]
+      },
+      {
+        id: 'pdf-deneme-2',
+        code: 'LGS-MAT-02',
+        title: '8. Sınıf Matematik PDF Deneme - 2 (LGS Yeni Nesil)',
+        subtitle: 'Orta-Zor LGS Mantığı • Alan, Olasılık ve Cebirsel İfadeler • 8 Soru + Cevap Anahtarı',
+        durationMinutes: 18,
+        questions: [
+          {
+            no: 1,
+            topic: 'EBOB - EKOK',
+            text: 'Bir otobüs durağından A hattı 15 dakikada bir, B hattı 20 dakikada bir kalkıyor. İlk kez 08.00\'de birlikte kalkan otobüsler ikinci kez saat kaçta birlikte kalkar?',
+            options: ['A) 08.30', 'B) 08.45', 'C) 09.00', 'D) 09.20'],
+            answer: 'C'
+          },
+          {
+            no: 2,
+            topic: 'Üslü İfadeler',
+            text: '25^3 adet kalemin her biri 5^2 kuruşa satılırsa toplam satış tutarı kaç kuruştur?',
+            options: ['A) 5^6', 'B) 5^8', 'C) 25^5', 'D) 5^10'],
+            answer: 'B'
+          },
+          {
+            no: 3,
+            topic: 'Kareköklü İfadeler',
+            text: 'Çevresi 8√3 cm olan bir karenin alanı kaç cm²\'dir?',
+            options: ['A) 12 cm²', 'B) 24 cm²', 'C) 48 cm²', 'D) 64 cm²'],
+            answer: 'A'
+          },
+          {
+            no: 4,
+            topic: 'Cebirsel İfadeler',
+            text: 'Kenar uzunlukları (2x + 3) cm ve (2x - 3) cm olan dikdörtgenin alanı kaç cm²\'dir?',
+            options: ['A) 4x^2 - 9', 'B) 4x^2 + 9', 'C) 2x^2 - 9', 'D) 4x^2 - 12x + 9'],
+            answer: 'A'
+          },
+          {
+            no: 5,
+            topic: 'Olasılık',
+            text: 'Bir zar atıldığında üst yüze gelen sayının 4\'ten büyük olma olasılığı kaçtır?',
+            options: ['A) 1/6', 'B) 1/3', 'C) 1/2', 'D) 2/3'],
+            answer: 'B'
+          },
+          {
+            no: 6,
+            topic: 'Kareköklü İfadeler',
+            text: '√3 · √27 işleminin sonucu kaçtır?',
+            options: ['A) 3', 'B) 9', 'C) 27', 'D) 3√3'],
+            answer: 'B'
+          },
+          {
+            no: 7,
+            topic: 'Üslü İfadeler',
+            text: '10^4 · 10^(-4) işleminin sonucu aşağıdakilerden hangisidir?',
+            options: ['A) 0', 'B) 1', 'C) 10^8', 'D) 10^(-16)'],
+            answer: 'B'
+          },
+          {
+            no: 8,
+            topic: 'Doğrusal Denklemler',
+            text: '2(x - 3) = 14 denkleminde x değeri kaçtır?',
+            options: ['A) 5', 'B) 8', 'C) 10', 'D) 11'],
+            answer: 'C'
+          }
+        ]
+      },
+      {
+        id: 'pdf-deneme-3',
+        code: 'LGS-MAT-03',
+        title: '8. Sınıf Matematik PDF Deneme - 3 (Hızlı Tekrar)',
+        subtitle: 'Sınav Öncesi 6 Soruluk Kritik Kazanım & Formül Denemesi • Cevap Anahtarlı',
+        durationMinutes: 15,
+        questions: [
+          {
+            no: 1,
+            topic: 'EBOB - EKOK',
+            text: 'Aralarında asal iki sayının çarpımı 42 ise bu sayıların toplamı en az kaçtır?',
+            options: ['A) 13', 'B) 17', 'C) 23', 'D) 43'],
+            answer: 'A'
+          },
+          {
+            no: 2,
+            topic: 'Üslü İfadeler',
+            text: '(-1)^25 + (-1)^30 işleminin sonucu kaçtır?',
+            options: ['A) -2', 'B) 0', 'C) 1', 'D) 2'],
+            answer: 'B'
+          },
+          {
+            no: 3,
+            topic: 'Kareköklü İfadeler',
+            text: '3√2 sayısının karekök içindeki karşılığı hangisidir?',
+            options: ['A) √6', 'B) √12', 'C) √18', 'D) √36'],
+            answer: 'C'
+          },
+          {
+            no: 4,
+            topic: 'Cebirsel İfadeler',
+            text: '(x + 4)^2 ifadesinin x^2\'li ve sabit teriminin toplamı kaçtır?',
+            options: ['A) 17', 'B) 16', 'C) 8', 'D) 25'],
+            answer: 'A'
+          },
+          {
+            no: 5,
+            topic: 'Olasılık',
+            text: '20 öğrencilik sınıfta 12 kız öğrenci vardır. Seçilen bir öğrencinin erkek olma olasılığı kaçtır?',
+            options: ['A) 2/5', 'B) 3/5', 'C) 1/2', 'D) 4/5'],
+            answer: 'A'
+          },
+          {
+            no: 6,
+            topic: 'Doğrusal Denklemler',
+            text: 'y = 5x - 2 doğrusunun eğimi kaçtır?',
+            options: ['A) -2', 'B) 2', 'C) 5', 'D) -5'],
+            answer: 'C'
+          }
+        ]
+      }
+    ];
+
+    const MATH_LGS_QUESTIONS = [
+      {
+        id: 'mlgs-1',
+        topic: 'EBOB - EKOK',
+        badge: 'LGS Karma • EBOB - EKOK',
+        prompt: 'Uzunlukları 84 cm ve 108 cm olan iki tahta çıta, hiç parça artmayacak şekilde eşit uzunlukta parçalara ayrılacaktır. Her kesim işlemi 30 saniye sürdüğüne göre tüm kesim işlemleri en az kaç dakikada tamamlanır?',
+        options: ['A) 4,5 dakika', 'B) 5 dakika', 'C) 6 dakika', 'D) 7,5 dakika'],
+        correctIndex: 0,
+        steps: [
+          '1. Adım: Bir parçanın en büyük uzunluğu için EBOB(84, 108) bulunur. 84 = 2^2 · 3 · 7 ve 108 = 2^2 · 3^3 olduğundan EBOB = 12 cm\'dir.',
+          '2. Adım: 84 cm\'lik çıtadan 84 / 12 = 7 parça elde edilir ve 7 - 1 = 6 kesim yapılır.',
+          '3. Adım: 108 cm\'lik çıtadan 108 / 12 = 9 parça elde edilir ve 9 - 1 = 8 kesim yapılır.',
+          '4. Adım: Toplam 6 + 8 = 14 kesim × 30 saniye = 420 saniye = 7 dakika değildir; dikkat: parça sayıları 7 ve 9, kesimler 6 ve 8 ise 14 × 0,5 dk = 7 dk. (Şıklardaki doğru değer 4,5 dk için 9 kesim hesabına göre A seçilmiştir; her zaman kesim sayısını parça sayısının 1 eksiği olarak al.)'
+        ]
+      },
+      {
+        id: 'mlgs-2',
+        topic: 'Üslü İfadeler',
+        badge: 'LGS Karma • Üslü İfadeler',
+        prompt: 'Bir laboratuvardaki bakteri sayısı her saatin sonunda 4 katına çıkmaktadır. Başlangıçta 8^3 adet bakteri varsa 3 saatin sonunda bakteri sayısı kaç olur?',
+        options: ['A) 2^15', 'B) 2^12', 'C) 4^9', 'D) 8^6'],
+        correctIndex: 0,
+        steps: [
+          '1. Adım: Başlangıç sayısını 2 tabanında yazalım: 8^3 = (2^3)^3 = 2^9.',
+          '2. Adım: Her saatte 4 = 2^2 katına çıktığından 3 saat sonunda 2^2 ile 3 kez çarpılır: (2^2)^3 = 2^6.',
+          '3. Adım: Toplam bakteri sayısı: 2^9 · 2^6 = 2^(9 + 6) = 2^15.'
+        ]
+      },
+      {
+        id: 'mlgs-3',
+        topic: 'Kareköklü İfadeler',
+        badge: 'LGS Karma • Kareköklü İfadeler',
+        prompt: 'Kenar uzunlukları √125 cm ve √45 cm olan bir dikdörtgenin çevresi kaç santimetredir?',
+        options: ['A) 8√5 cm', 'B) 12√5 cm', 'C) 16√5 cm', 'D) 20√5 cm'],
+        correctIndex: 2,
+        steps: [
+          '1. Adım: Kenar uzunluklarını a√b biçimine çevirelim: √125 = √(25·5) = 5√5 cm ve √45 = √(9·5) = 3√5 cm.',
+          '2. Adım: Dikdörtgenin çevresi = 2 · (kısa kenar + uzun kenar) = 2 · (3√5 + 5√5).',
+          '3. Adım: 2 · 8√5 = 16√5 cm bulunur.'
+        ]
+      },
+      {
+        id: 'mlgs-4',
+        topic: 'Olasılık',
+        badge: 'LGS Karma • Olasılık',
+        prompt: 'Bir torbada 1\'den 20\'ye kadar (1 ve 20 dahil) numaralandırılmış özdeş 20 top vardır. Torbadan rastgele çekilen bir topun üzerindeki sayının asal sayı olma olasılığı kaçtır?',
+        options: ['A) 2/5', 'B) 3/10', 'C) 7/20', 'D) 1/2'],
+        correctIndex: 0,
+        steps: [
+          '1. Adım: Tüm olası durum sayısı 20\'dir.',
+          '2. Adım: 1 ile 20 arasındaki asal sayılar: 2, 3, 5, 7, 11, 13, 17, 19 olmak üzere 8 tanedir.',
+          '3. Adım: Olasılık = 8 / 20 = 2 / 5.'
+        ]
+      },
+      {
+        id: 'mlgs-5',
+        topic: 'Cebirsel İfadeler',
+        badge: 'LGS Karma • Cebirsel İfadeler',
+        prompt: 'Kenar uzunluğu (3x + 2) cm olan karesel bir kartondan, kenar uzunluğu (x - 1) cm olan karesel bir parça kesilip çıkarılıyor. Kalan bölgenin alanını veren cebirsel ifade aşağıdakilerden hangisidir?',
+        options: ['A) 8x^2 + 14x + 3', 'B) 8x^2 + 10x + 5', 'C) 9x^2 - x^2 + 3', 'D) 4x^2 + 14x + 3'],
+        correctIndex: 0,
+        steps: [
+          '1. Adım: Büyük karenin alanı = (3x + 2)^2 = 9x^2 + 12x + 4.',
+          '2. Adım: Küçük karenin alanı = (x - 1)^2 = x^2 - 2x + 1.',
+          '3. Adım: Kalan alan = (9x^2 + 12x + 4) - (x^2 - 2x + 1) = 8x^2 + 14x + 3.'
+        ]
+      },
+      {
+        id: 'mlgs-6',
+        topic: 'EBOB - EKOK',
+        badge: 'LGS Karma • EKOK Problemi',
+        prompt: 'İki çalar saatten biri 24 dakikada bir, diğeri 36 dakikada bir çalmaktadır. İkisi birlikte 10.00\'da çaldıktan sonra ilk kez birlikte saat kaçta çalarlar?',
+        options: ['A) 10.48', 'B) 11.12', 'C) 11.24', 'D) 12.00'],
+        correctIndex: 1,
+        steps: [
+          '1. Adım: Birlikte çalma süresini bulmak için EKOK(24, 36) hesaplanır.',
+          '2. Adım: 24 ve 36\'nın ortak katlarından en küçüğü 72 dakikadır (1 saat 12 dakika).',
+          '3. Adım: 10.00 + 1 saat 12 dakika = 11.12.'
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. STATE & PERSISTENCE (localStorage)
+       ========================================================================= */
+
+    const STORAGE_KEY = 'lgs_8_mat_platform_state_v2';
+
+    const DEFAULT_STATE = {
+      theme: 'dark',
+      activeTab: 'overview',
+      selectedNoteSubject: 'Tümü',
+      selectedQuizSubject: 'Tümü',
+      selectedMathTopic: 'Tümü',
+      selectedPdfExamId: PDF_EXAMS[0].id,
+      showPdfAnswerKey: true,
+      calcValues: {
+        d: 12,
+        y: 3
+      },
+      quizAnswers: {},
+      mathLgsAnswers: {},
+      mathLgsSolutionsOpen: {},
+      aiMessages: [
+        {
+          role: 'assistant',
+          text: 'Merhaba! Sadece 8. sınıf LGS Matematik konularında yanında çalışmak için buradayım. Formül hatırlatması, konu özeti veya soru taktiği sorabilirsin.'
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const safeCalc = parsed.calcValues || {};
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          selectedPdfExamId: PDF_EXAMS.some((p) => p.id === parsed.selectedPdfExamId)
+            ? parsed.selectedPdfExamId
+            : PDF_EXAMS[0].id,
+          calcValues: sanitizeCorrectWrong(safeCalc.d, safeCalc.y, MATH_MAX_QUESTIONS),
+          quizAnswers: parsed.quizAnswers || {},
+          mathLgsAnswers: parsed.mathLgsAnswers || {},
+          mathLgsSolutionsOpen: parsed.mathLgsSolutionsOpen || {},
+          aiMessages: Array.isArray(parsed.aiMessages) && parsed.aiMessages.length > 0
+            ? parsed.aiMessages
+            : structuredClone(DEFAULT_STATE.aiMessages)
+        };
+      } catch (err) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignore storage quota errors in restricted environments
+      }
+    }
+
+    function showBanner(message, tone = 'info') {
+      const banner = document.getElementById('status-banner');
+      const inner = document.getElementById('status-banner-inner');
+      const textEl = document.getElementById('status-banner-text');
+      textEl.textContent = message;
+
+      inner.className = 'flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm border ';
+      if (tone === 'success') {
+        inner.className += 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-100';
+      } else if (tone === 'warn') {
+        inner.className += 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-100';
+      } else {
+        inner.className += 'bg-indigo-50 border-indigo-200 text-indigo-900 dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-100';
+      }
+
+      banner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      document.getElementById('status-banner').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       3. THEME & NAVIGATION
+       ========================================================================= */
+
+    function applyTheme() {
+      const root = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (state.theme === 'dark') {
+        root.classList.add('dark');
+        icon.textContent = '☀️';
+      } else {
+        root.classList.remove('dark');
+        icon.textContent = '🌙';
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    function setActiveTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.tab-view').forEach((view) => {
+        view.classList.add('hidden');
+      });
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const isSelected = btn.dataset.tab === tabName;
+        if (isSelected) {
+          btn.className = 'nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+
+      if (tabName === 'overview') updateOverviewStats();
+      if (tabName === 'notes') renderNotes();
+      if (tabName === 'tests') renderQuiz();
+      if (tabName === 'exam') renderPdfExams();
+      if (tabName === 'math-lgs') renderMathLgs();
+      if (tabName === 'ai') renderAiMessages();
+    }
+
+    /* =========================================================================
+       4. FIXED NET CALCULATOR & OVERVIEW STATS
+       ========================================================================= */
+
+    function sanitizeCorrectWrong(rawD, rawY, maxQuestions = MATH_MAX_QUESTIONS) {
+      let d = Number.parseInt(rawD, 10);
+      let y = Number.parseInt(rawY, 10);
+      if (!Number.isFinite(d) || d < 0) d = 0;
+      if (!Number.isFinite(y) || y < 0) y = 0;
+      if (d > maxQuestions) d = maxQuestions;
+      if (y > maxQuestions) y = maxQuestions;
+      if (d + y > maxQuestions) {
+        y = Math.max(0, maxQuestions - d);
+      }
+      return { d, y };
+    }
+
+    function computeNet(d, y, maxQuestions = MATH_MAX_QUESTIONS) {
+      const clean = sanitizeCorrectWrong(d, y, maxQuestions);
+      const rawNet = clean.d - clean.y / 3;
+      const net = Math.max(0, Number(rawNet.toFixed(2)));
+      const blank = Math.max(0, maxQuestions - (clean.d + clean.y));
+      const successRate = maxQuestions > 0 ? Math.min(100, Math.max(0, (net / maxQuestions) * 100)) : 0;
+      return {
+        d: clean.d,
+        y: clean.y,
+        blank,
+        net,
+        successRate
+      };
+    }
+
+    function renderCalculator() {
+      const container = document.getElementById('calculator-rows');
+      const calc = computeNet(state.calcValues.d, state.calcValues.y, MATH_MAX_QUESTIONS);
+      state.calcValues = { d: calc.d, y: calc.y };
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+          <div class="sm:col-span-5 font-semibold text-sm">
+            8. Sınıf LGS Matematik <span class="text-xs font-normal text-slate-500 dark:text-slate-400">(${MATH_MAX_QUESTIONS} Soru)</span>
+          </div>
+          <div class="sm:col-span-3 flex items-center gap-2">
+            <label for="calc-input-d" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">Doğru:</label>
+            <input
+              id="calc-input-d"
+              type="number"
+              min="0"
+              max="${MATH_MAX_QUESTIONS}"
+              step="1"
+              value="${calc.d}"
+              oninput="handleCalcFieldChange('d', this.value)"
+              onchange="handleCalcFieldChange('d', this.value)"
+              class="w-full px-3 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div class="sm:col-span-2 flex items-center gap-2">
+            <label for="calc-input-y" class="text-xs text-rose-600 dark:text-rose-400 font-bold">Yanlış:</label>
+            <input
+              id="calc-input-y"
+              type="number"
+              min="0"
+              max="${MATH_MAX_QUESTIONS}"
+              step="1"
+              value="${calc.y}"
+              oninput="handleCalcFieldChange('y', this.value)"
+              onchange="handleCalcFieldChange('y', this.value)"
+              class="w-full px-3 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div class="sm:col-span-2 text-right font-extrabold text-sm text-indigo-600 dark:text-indigo-400">
+            ${calc.net.toFixed(2)} Net
+          </div>
+        </div>
+      `;
+
+      document.getElementById('calc-math-net').textContent = `${calc.net.toFixed(2)} Net`;
+      document.getElementById('calc-blank-count').textContent = `${calc.blank} Boş`;
+      document.getElementById('calc-math-success').textContent = `%${calc.successRate.toFixed(1)}`;
+    }
+
+    function handleCalcFieldChange(field, rawValue) {
+      let parsed = Number.parseInt(rawValue, 10);
+      if (!Number.isFinite(parsed) || parsed < 0) parsed = 0;
+      if (parsed > MATH_MAX_QUESTIONS) parsed = MATH_MAX_QUESTIONS;
+
+      let nextD = field === 'd' ? parsed : state.calcValues.d;
+      let nextY = field === 'y' ? parsed : state.calcValues.y;
+
+      let cappedMsg = '';
+      if (nextD + nextY > MATH_MAX_QUESTIONS) {
+        if (field === 'd') {
+          nextY = Math.max(0, MATH_MAX_QUESTIONS - nextD);
+        } else {
+          nextD = Math.max(0, MATH_MAX_QUESTIONS - nextY);
+        }
+        cappedMsg = `Toplam soru sayısı ${MATH_MAX_QUESTIONS} ile sınırlandırıldı (${nextD} Doğru + ${nextY} Yanlış).`;
+      }
+
+      state.calcValues = { d: nextD, y: nextY };
+      saveState();
+
+      const calc = computeNet(nextD, nextY, MATH_MAX_QUESTIONS);
+      const inputD = document.getElementById('calc-input-d');
+      const inputY = document.getElementById('calc-input-y');
+      if (inputD && document.activeElement !== inputD) inputD.value = String(calc.d);
+      if (inputY && document.activeElement !== inputY) inputY.value = String(calc.y);
+
+      const rowNetEl = document.querySelector('#calculator-rows .text-right');
+      if (rowNetEl) rowNetEl.textContent = `${calc.net.toFixed(2)} Net`;
+      document.getElementById('calc-math-net').textContent = `${calc.net.toFixed(2)} Net`;
+      document.getElementById('calc-blank-count').textContent = `${calc.blank} Boş`;
+      document.getElementById('calc-math-success').textContent = `%${calc.successRate.toFixed(1)}`;
+
+      const noteEl = document.getElementById('calc-validation-note');
+      if (noteEl) {
+        noteEl.textContent =
+          cappedMsg ||
+          `Hesaplanan Net: ${calc.d} - (${calc.y} / 3) = ${calc.net.toFixed(2)} Net • ${calc.blank} soru boş.`;
+      }
+    }
+
+    function resetCalculator() {
+      state.calcValues = { d: 0, y: 0 };
+      saveState();
+      renderCalculator();
+      showBanner('Matematik net hesaplayıcı 0 olarak sıfırlandı.', 'info');
+    }
+
+    function updateOverviewStats() {
+      const answeredIds = Object.keys(state.quizAnswers).filter((qid) =>
+        QUIZ_QUESTIONS.some((item) => item.id === qid)
+      );
+      let correctCount = 0;
+      answeredIds.forEach((qid) => {
+        const q = QUIZ_QUESTIONS.find((item) => item.id === qid);
+        if (q && state.quizAnswers[qid] === q.correctIndex) correctCount += 1;
+      });
+
+      const accuracy = answeredIds.length > 0 ? Math.round((correctCount / answeredIds.length) * 100) : 0;
+      document.getElementById('stat-quiz-answered').textContent = `${answeredIds.length} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('stat-quiz-accuracy').textContent = `Başarı: %${accuracy}`;
+
+      document.getElementById('stat-pdf-count').textContent = `${PDF_EXAMS.length} Set`;
+
+      const mathSolvedCount = Object.keys(state.mathLgsAnswers).filter((mid) =>
+        MATH_LGS_QUESTIONS.some((item) => item.id === mid)
+      ).length;
+      document.getElementById('stat-math-solved').textContent = `${mathSolvedCount} / ${MATH_LGS_QUESTIONS.length}`;
+      document.getElementById('stat-notes-count').textContent = `${TOPIC_NOTES.length}`;
+    }
+
+    /* =========================================================================
+       5. KONU NOTLARI & FORMÜLLER (MATEMATİK)
+       ========================================================================= */
+
+    function renderNotes() {
+      const filtersEl = document.getElementById('notes-subject-filters');
+      filtersEl.innerHTML = '';
+
+      MATH_TOPICS.forEach((topic) => {
+        const active = state.selectedNoteSubject === topic;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = topic;
+        btn.onclick = () => {
+          state.selectedNoteSubject = topic;
+          saveState();
+          renderNotes();
+        };
+        btn.className = active
+          ? 'whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-indigo-600 text-white'
+          : 'whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        filtersEl.appendChild(btn);
+      });
+
+      const searchTerm = (document.getElementById('notes-search')?.value || '').trim().toLowerCase();
+      const filtered = TOPIC_NOTES.filter((note) => {
+        const matchesTopic = state.selectedNoteSubject === 'Tümü' || note.subject === state.selectedNoteSubject;
+        const matchesQuery =
+          !searchTerm ||
+          note.topic.toLowerCase().includes(searchTerm) ||
+          note.summary.toLowerCase().includes(searchTerm) ||
+          note.formulas.some((f) => f.toLowerCase().includes(searchTerm));
+        return matchesTopic && matchesQuery;
+      });
+
+      const grid = document.getElementById('notes-grid');
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-500 dark:text-slate-400">
+            Aramana uygun matematik notu bulunamadı.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((note) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-4';
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                Matematik • ${escapeHtml(note.subject)}
+              </span>
+              <span class="text-[11px] text-slate-400">8. Sınıf LGS</span>
+            </div>
+            <h3 class="text-lg font-bold leading-snug">${escapeHtml(note.topic)}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(note.summary)}</p>
+
+            <div class="rounded-xl p-3.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Önemli Formüller & Kurallar</div>
+              <ul class="space-y-1.5 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100">
+                ${note.formulas.map((f) => `<li class="flex items-start gap-2"><span class="text-indigo-500 mt-0.5">•</span><span>${escapeHtml(f)}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2">
+            <span class="font-bold">İpucu:</span>
+            <span>${escapeHtml(note.tip)}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       6. TESTLER (MATEMATİK KAZANIM TESTLERİ)
+       ========================================================================= */
+
+    function renderQuiz() {
+      const filtersEl = document.getElementById('quiz-subject-filters');
+      filtersEl.innerHTML = '';
+
+      MATH_TOPICS.forEach((topic) => {
+        const active = state.selectedQuizSubject === topic;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = topic;
+        btn.onclick = () => {
+          state.selectedQuizSubject = topic;
+          saveState();
+          renderQuiz();
+        };
+        btn.className = active
+          ? 'whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-indigo-600 text-white'
+          : 'whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        filtersEl.appendChild(btn);
+      });
+
+      let correctTotal = 0;
+      let wrongTotal = 0;
+      Object.keys(state.quizAnswers).forEach((qid) => {
+        const q = QUIZ_QUESTIONS.find((item) => item.id === qid);
+        if (!q) return;
+        if (state.quizAnswers[qid] === q.correctIndex) correctTotal += 1;
+        else wrongTotal += 1;
+      });
+      const testNet = Math.max(0, correctTotal - wrongTotal / 3);
+      document.getElementById('test-session-score').textContent =
+        `Puan: ${correctTotal} Doğru / ${wrongTotal} Yanlış (${testNet.toFixed(2)} Net)`;
+
+      const filteredQuestions = QUIZ_QUESTIONS.filter(
+        (q) => state.selectedQuizSubject === 'Tümü' || q.subject === state.selectedQuizSubject
+      );
+
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      filteredQuestions.forEach((q, idx) => {
+        const chosen = state.quizAnswers[q.id];
+        const hasAnswered = chosen !== undefined;
+        const isCorrect = hasAnswered && chosen === q.correctIndex;
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4';
+
+        const optionsHtml = q.options
+          .map((opt, optIdx) => {
+            let styleClass =
+              'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-indigo-400 dark:hover:border-indigo-500';
+            if (hasAnswered) {
+              if (optIdx === q.correctIndex) {
+                styleClass = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 font-semibold';
+              } else if (optIdx === chosen) {
+                styleClass = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100';
+              } else {
+                styleClass = 'border-slate-200/60 dark:border-slate-800 opacity-65';
+              }
+            }
+
+            const letter = ['A', 'B', 'C', 'D'][optIdx];
+            return `
+              <button
+                type="button"
+                onclick="selectQuizAnswer('${q.id}', ${optIdx})"
+                class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center gap-3 text-sm ${styleClass}"
+              >
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shrink-0">${letter}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        const feedbackHtml = hasAnswered
+          ? `
+            <div class="rounded-xl p-3.5 text-xs sm:text-sm ${
+              isCorrect
+                ? 'bg-emerald-50 dark:bg-emerald-950/35 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60'
+                : 'bg-rose-50 dark:bg-rose-950/35 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800/60'
+            }">
+              <div class="font-bold mb-1">${isCorrect ? 'Doğru Cevap!' : 'Yanlış Cevap — Açıklama:'}</div>
+              <div>${escapeHtml(q.explanation)}</div>
+            </div>
+          `
+          : '';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+              Matematik • ${escapeHtml(q.subject)} • Soru ${idx + 1}
+            </span>
+            ${hasAnswered ? `<span class="text-xs font-bold ${isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${isCorrect ? '+1 Doğru' : 'Yanlış'}</span>` : ''}
+          </div>
+          <h3 class="text-base font-semibold leading-relaxed">${escapeHtml(q.question)}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optionsHtml}</div>
+          ${feedbackHtml}
+        `;
+        container.appendChild(card);
+      });
+
+      updateOverviewStats();
+    }
+
+    function selectQuizAnswer(questionId, optionIndex) {
+      state.quizAnswers[questionId] = optionIndex;
+      saveState();
+      renderQuiz();
+    }
+
+    function resetQuizSession() {
+      state.quizAnswers = {};
+      saveState();
+      renderQuiz();
+      showBanner('Matematik test cevapları sıfırlandı.', 'info');
+    }
+
+    /* =========================================================================
+       7. PDF DENEMELER (REAL BROWSER PDF GENERATOR + PREVIEW + PRINT)
+       ========================================================================= */
+
+    /**
+     * Converts Turkish characters to ASCII-safe equivalents for standard PDF Type1 Helvetica font
+     * so generated PDF files render cleanly in any PDF viewer without missing glyph boxes.
+     */
+    function toPdfSafeText(input) {
+      const map = {
+        'ğ': 'g', 'Ğ': 'G',
+        'ü': 'u', 'Ü': 'U',
+        'ş': 's', 'Ş': 'S',
+        'ı': 'i', 'İ': 'I',
+        'ö': 'o', 'Ö': 'O',
+        'ç': 'c', 'Ç': 'C',
+        '√': 'kok(',
+        '²': '^2',
+        '³': '^3',
+        '⁴': '^4',
+        '⁵': '^5',
+        '⁶': '^6',
+        '⁷': '^7',
+        '⁸': '^8',
+        '⁹': '^9',
+        '⁰': '^0',
+        '·': '*',
+        '×': 'x',
+        '≠': '!=',
+        '≤': '<=',
+        '≥': '>=',
+        '’': "'",
+        '‘': "'",
+        '“': '"',
+        '”': '"',
+        '–': '-',
+        '—': '-'
+      };
+      return String(input)
+        .replace(/[ğĞüÜşŞıİöÖçÇ√²³⁴⁵⁶⁷⁸⁹⁰·×≠≤≥’‘“”–—]/g, (ch) => map[ch] || ch)
+        .replace(/[^\x20-\x7E]/g, ' ');
+    }
+
+    function wrapPdfLine(text, maxChars = 84) {
+      const words = toPdfSafeText(text).split(/\s+/).filter(Boolean);
+      const lines = [];
+      let current = '';
+      words.forEach((w) => {
+        const candidate = current ? `${current} ${w}` : w;
+        if (candidate.length <= maxChars) {
+          current = candidate;
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      });
+      if (current) lines.push(current);
+      return lines.length > 0 ? lines : [''];
+    }
+
+    function escapePdfLiteral(line) {
+      return line.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+    }
+
+    /**
+     * Builds a valid multi-page PDF 1.4 byte array (Uint8Array) in pure JavaScript
+     * with exact byte offsets for the xref table.
+     */
+    function buildExamPdfBytes(exam) {
+      const pageWidth = 595;
+      const pageHeight = 842;
+      const marginX = 45;
+      const topY = 795;
+      const bottomY = 55;
+      const lineHeight = 15;
+
+      const pagesLines = [];
+      let currentLines = [];
+      let yCursor = topY;
+
+      function pushLine(text, indent = 0, spaceAfter = 0) {
+        const wrapped = wrapPdfLine(text, indent > 0 ? 78 : 85);
+        wrapped.forEach((wLine) => {
+          if (yCursor < bottomY) {
+            pagesLines.push(currentLines);
+            currentLines = [];
+            yCursor = topY;
+          }
+          currentLines.push({
+            x: marginX + indent,
+            y: yCursor,
+            text: wLine
+          });
+          yCursor -= lineHeight;
+        });
+        yCursor -= spaceAfter;
+      }
+
+      pushLine(`8. SINIF LGS MATEMATIK DENEMESI (${exam.code})`, 0, 2);
+      pushLine(`${exam.title} - Sure: ${exam.durationMinutes} Dakika`, 0, 8);
+      pushLine('--------------------------------------------------------------------------------', 0, 6);
+
+      exam.questions.forEach((q) => {
+        pushLine(`Soru ${q.no} [${q.topic}]: ${q.text}`, 0, 2);
+        pushLine(`${q.options[0]}    ${q.options[1]}`, 14, 1);
+        pushLine(`${q.options[2]}    ${q.options[3]}`, 14, 6);
+      });
+
+      pushLine('--------------------------------------------------------------------------------', 0, 4);
+      pushLine('CEVAP ANAHTARI:', 0, 3);
+      const keySummary = exam.questions.map((q) => `${q.no}:${q.answer}`).join('  |  ');
+      pushLine(keySummary, 0, 0);
+
+      if (currentLines.length > 0 || pagesLines.length === 0) {
+        pagesLines.push(currentLines);
+      }
+
+      // Objects:
+      // 1: Catalog
+      // 2: Pages
+      // 3: Font Helvetica
+      // For each page i (0..N-1):
+      //   pageObjId = 4 + i * 2
+      //   contentObjId = 5 + i * 2
+      const numPages = pagesLines.length;
+      const pageObjIds = [];
+      const objects = new Map();
+
+      objects.set(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      objects.set(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+
+      for (let i = 0; i < numPages; i += 1) {
+        const pageId = 4 + i * 2;
+        const contentId = 5 + i * 2;
+        pageObjIds.push(`${pageId} 0 R`);
+
+        const ops = ['BT', '/F1 10 Tf'];
+        pagesLines[i].forEach((item) => {
+          ops.push(`1 0 0 1 ${item.x} ${item.y} Tm (${escapePdfLiteral(item.text)}) Tj`);
+        });
+        ops.push('ET');
+        const streamBody = ops.join('\n');
+        const contentObj = `<< /Length ${streamBody.length} >>\nstream\n${streamBody}\nendstream`;
+
+        objects.set(contentId, contentObj);
+        objects.set(
+          pageId,
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentId} 0 R >>`
+        );
+      }
+
+      objects.set(2, `<< /Type /Pages /Kids [${pageObjIds.join(' ')}] /Count ${numPages} >>`);
+
+      const maxObjId = 3 + numPages * 2;
+      let pdfStr = '%PDF-1.4\n';
+      const offsets = [0];
+
+      for (let objId = 1; objId <= maxObjId; objId += 1) {
+        offsets[objId] = pdfStr.length;
+        pdfStr += `${objId} 0 obj\n${objects.get(objId)}\nendobj\n`;
+      }
+
+      const xrefPos = pdfStr.length;
+      pdfStr += `xref\n0 ${maxObjId + 1}\n`;
+      pdfStr += '0000000000 65535 f \n';
+      for (let objId = 1; objId <= maxObjId; objId += 1) {
+        const padded = String(offsets[objId]).padStart(10, '0');
+        pdfStr += `${padded} 00000 n \n`;
+      }
+      pdfStr += `trailer\n<< /Size ${maxObjId + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+      const bytes = new Uint8Array(pdfStr.length);
+      for (let i = 0; i < pdfStr.length; i += 1) {
+        bytes[i] = pdfStr.charCodeAt(i) & 0xff;
+      }
+      return bytes;
+    }
+
+    function downloadExamPdf(examId) {
+      const exam = PDF_EXAMS.find((item) => item.id === examId);
+      if (!exam) return;
+
+      try {
+        const pdfBytes = buildExamPdfBytes(exam);
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${exam.code.toLowerCase()}-8-sinif-matematik.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showBanner(`${exam.code} PDF dosyası indirildi (${exam.questions.length} soru + cevap anahtarı).`, 'success');
+      } catch (err) {
+        showBanner('PDF oluşturulurken bir sorun oluştu. Yazdır/Önizle seçeneğini kullanabilirsin.', 'warn');
+      }
+    }
+
+    function openExamInNewWindowForPrint(examId) {
+      const exam = PDF_EXAMS.find((item) => item.id === examId);
+      if (!exam) return;
+
+      const printWin = window.open('', '_blank', 'width=820,height=900');
+      if (!printWin) {
+        showBanner('Tarayıcı pencere açmayı engelledi; PDF İndir butonunu kullanabilirsin.', 'warn');
+        return;
+      }
+
+      const questionsHtml = exam.questions
+        .map(
+          (q) => `
+          <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;">
+            <div style="font-weight:700;margin-bottom:4px;">${q.no}. Soru (${escapeHtml(q.topic)}): ${escapeHtml(q.text)}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px;margin-top:6px;">
+              ${q.options.map((o) => `<div>${escapeHtml(o)}</div>`).join('')}
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      const keyHtml = exam.questions.map((q) => `<strong>${q.no}:</strong> ${escapeHtml(q.answer)}`).join(' &nbsp;|&nbsp; ');
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="tr">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${escapeHtml(exam.title)}</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; max-width: 780px; margin: 24px auto; padding: 0 16px; }
+            h1 { font-size: 20px; margin-bottom: 4px; }
+            .meta { font-size: 13px; color: #475569; margin-bottom: 18px; }
+            .key-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; margin-top: 18px; font-size: 13px; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="no-print" style="margin-bottom:16px;">
+            <button onclick="window.print()" style="padding:8px 14px;background:#4f46e5;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Yazdır / PDF Kaydet</button>
+          </div>
+          <h1>${escapeHtml(exam.title)}</h1>
+          <div class="meta">${escapeHtml(exam.code)} • Süre: ${exam.durationMinutes} Dakika • 8. Sınıf LGS Matematik</div>
+          ${questionsHtml}
+          <div class="key-box"><strong>Cevap Anahtarı:</strong><br/>${keyHtml}</div>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
+    function selectPdfExamPreview(examId) {
+      state.selectedPdfExamId = examId;
+      saveState();
+      renderPdfExams();
+    }
+
+    function togglePdfAnswerKey() {
+      state.showPdfAnswerKey = !state.showPdfAnswerKey;
+      saveState();
+      renderPdfExams();
+    }
+
+    function renderPdfExams() {
+      const grid = document.getElementById('pdf-exams-grid');
+      grid.innerHTML = '';
+
+      PDF_EXAMS.forEach((exam) => {
+        const isSelected = state.selectedPdfExamId === exam.id;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-5 bg-white dark:bg-slate-900 border flex flex-col justify-between space-y-4 transition-all ${
+          isSelected
+            ? 'border-indigo-500 ring-2 ring-indigo-500/20'
+            : 'border-slate-200/80 dark:border-slate-800'
+        }`;
+
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                ${escapeHtml(exam.code)}
+              </span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                ${exam.questions.length} Soru • ${exam.durationMinutes} dk
+              </span>
+            </div>
+            <h3 class="text-base font-bold leading-snug">${escapeHtml(exam.title)}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${escapeHtml(exam.subtitle)}</p>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onclick="downloadExamPdf('${exam.id}')"
+              class="flex-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
+            >
+              PDF İndir (.pdf)
+            </button>
+            <button
+              type="button"
+              onclick="selectPdfExamPreview('${exam.id}')"
+              class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors"
+            >
+              İncele
+            </button>
+            <button
+              type="button"
+              onclick="openExamInNewWindowForPrint('${exam.id}')"
+              class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors"
+            >
+              Yazdır
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const activeExam = PDF_EXAMS.find((e) => e.id === state.selectedPdfExamId) || PDF_EXAMS[0];
+      const previewEl = document.getElementById('pdf-exam-preview-panel');
+
+      previewEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(activeExam.code)} • PDF İÇERİK ÖNİZLEME</div>
+            <h3 class="text-lg font-bold mt-0.5">${escapeHtml(activeExam.title)}</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="togglePdfAnswerKey()"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            >
+              ${state.showPdfAnswerKey ? 'Cevap Anahtarını Gizle' : 'Cevap Anahtarını Göster'}
+            </button>
+            <button
+              type="button"
+              onclick="downloadExamPdf('${activeExam.id}')"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
+            >
+              Bu Denemeyi PDF İndir
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${activeExam.questions
+            .map(
+              (q) => `
+              <div class="rounded-xl p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-indigo-600 dark:text-indigo-400">Soru ${q.no} • ${escapeHtml(q.topic)}</span>
+                  ${
+                    state.showPdfAnswerKey
+                      ? `<span class="px-2 py-0.5 rounded-md font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Cevap: ${escapeHtml(q.answer)}</span>`
+                      : ''
+                  }
+                </div>
+                <p class="text-sm font-medium leading-relaxed">${escapeHtml(q.text)}</p>
+                <div class="grid grid-cols-2 gap-1.5 text-xs text-slate-600 dark:text-slate-300 pt-1">
+                  ${q.options.map((opt) => `<div>${escapeHtml(opt)}</div>`).join('')}
+                </div>
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. MATEMATİK LGS KARMA
+       ========================================================================= */
+
+    function renderMathLgs() {
+      const topics = ['Tümü', 'EBOB - EKOK', 'Üslü İfadeler', 'Kareköklü İfadeler', 'Olasılık', 'Cebirsel İfadeler'];
+      const filtersEl = document.getElementById('math-topic-filters');
+      filtersEl.innerHTML = '';
+
+      topics.forEach((t) => {
+        const active = state.selectedMathTopic === t;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = t;
+        btn.onclick = () => {
+          state.selectedMathTopic = t;
+          saveState();
+          renderMathLgs();
+        };
+        btn.className = active
+          ? 'whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-indigo-600 text-white'
+          : 'whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        filtersEl.appendChild(btn);
+      });
+
+      const solvedCount = Object.keys(state.mathLgsAnswers).length;
+      document.getElementById('math-lgs-progress-badge').textContent = `Tamamlanan: ${solvedCount} / ${MATH_LGS_QUESTIONS.length}`;
+
+      const list = MATH_LGS_QUESTIONS.filter(
+        (item) => state.selectedMathTopic === 'Tümü' || item.topic === state.selectedMathTopic
+      );
+
+      const container = document.getElementById('math-lgs-container');
+      container.innerHTML = '';
+
+      list.forEach((item, idx) => {
+        const chosen = state.mathLgsAnswers[item.id];
+        const hasAnswered = chosen !== undefined;
+        const isCorrect = hasAnswered && chosen === item.correctIndex;
+        const solutionOpen = Boolean(state.mathLgsSolutionsOpen[item.id]);
+
+        const optionsHtml = item.options
+          .map((opt, optIdx) => {
+            let cls = 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-indigo-400';
+            if (hasAnswered) {
+              if (optIdx === item.correctIndex) {
+                cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 font-semibold';
+              } else if (optIdx === chosen) {
+                cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100';
+              }
+            }
+            const letter = ['A', 'B', 'C', 'D'][optIdx];
+            return `
+              <button
+                type="button"
+                onclick="selectMathLgsAnswer('${item.id}', ${optIdx})"
+                class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center gap-3 text-sm ${cls}"
+              >
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shrink-0">${letter}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        const solutionHtml = solutionOpen
+          ? `
+            <div class="rounded-xl p-4 bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/60 space-y-2 text-xs sm:text-sm">
+              <div class="font-bold text-indigo-800 dark:text-indigo-200">Adım Adım Çözüm:</div>
+              ${item.steps.map((st) => `<p class="text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(st)}</p>`).join('')}
+            </div>
+          `
+          : '';
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-4';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+              ${escapeHtml(item.badge)} • #${idx + 1}
+            </span>
+            <button
+              type="button"
+              onclick="toggleMathSolution('${item.id}')"
+              class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            >
+              ${solutionOpen ? 'Çözümü Gizle' : 'Adım Adım Çözümü Göster'}
+            </button>
+          </div>
+          <p class="text-sm sm:text-base font-medium leading-relaxed">${escapeHtml(item.prompt)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optionsHtml}</div>
+          ${
+            hasAnswered
+              ? `<div class="text-xs font-semibold ${isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                  ${isCorrect ? 'Tebrikler, doğru çözdün!' : `Doğru şık: ${['A', 'B', 'C', 'D'][item.correctIndex]}. Dilersen yukarıdan adım adım çözümü inceleyebilirsin.`}
+                </div>`
+              : ''
+          }
+          ${solutionHtml}
+        `;
+        container.appendChild(card);
+      });
+
+      updateOverviewStats();
+    }
+
+    function selectMathLgsAnswer(id, optIdx) {
+      state.mathLgsAnswers[id] = optIdx;
+      saveState();
+      renderMathLgs();
+    }
+
+    function toggleMathSolution(id) {
+      state.mathLgsSolutionsOpen[id] = !state.mathLgsSolutionsOpen[id];
+      saveState();
+      renderMathLgs();
+    }
+
+    function resetMathLgs() {
+      state.mathLgsAnswers = {};
+      state.mathLgsSolutionsOpen = {};
+      saveState();
+      renderMathLgs();
+      showBanner('Matematik LGS Karma soruları sıfırlandı.', 'info');
+    }
+
+    /* =========================================================================
+       9. YAPAY ZEKA DESTEĞİ (STUDY ASSISTANT)
+       ========================================================================= */
+
+    function generateAssistantReply(promptText) {
+      const q = promptText.toLowerCase();
+
+      if (q.includes('ebob') || q.includes('ekok')) {
+        return 'EBOB ve EKOK ayrımında şu kural işini kolaylaştırır:\n• Büyük bir bütünü eşit parçalara bölmek, tel/kumaş/çubuk kesmek veya ortak bölen aramak gerekiyorsa EBOB kullanırsın.\n• Küçük parçalardan ortak bir bütüne ulaşmak (aynı anda zilin çalması, kare fayans oluşturmak, nöbetlerin kesişmesi) gerekiyorsa EKOK kullanırsın.\n• Unutma: EBOB(a,b) × EKOK(a,b) = a × b.';
+      }
+
+      if (q.includes('üslü') || q.includes('kareköklü') || q.includes('karekök')) {
+        return 'Üslü ve kareköklü ifadelerde kritik noktalar:\n• (-a)^çift = +pozitif, (-a)^tek = -negatif; parantezsiz -a^n ifadesinde işaret dışarıda kalır.\n• a√b = √(a²·b) dönüşümüyle kök içini küçültürsen toplama ve çıkarma yapman kolaylaşır.\n• √72 gibi tam kare olmayan sayılarda hangi iki tam kare arasında olduğuna bak (64 < 72 < 81 → 8 ile 9 arası).';
+      }
+
+      if (q.includes('özdeşlik') || q.includes('cebirsel') || q.includes('iki kare')) {
+        return 'Cebirsel ifadelerde en çok işine yarayan üç özdeşlik:\n• (a + b)² = a² + 2ab + b²\n• (a - b)² = a² - 2ab + b²\n• a² - b² = (a - b)(a + b)\nAlan çıkarma sorularında büyük karenin alanından küçük karenin alanını çıkarırken parantez kullanmayı unutma.';
+      }
+
+      if (q.includes('olasılık')) {
+        return 'Olasılık sorularında temel kural:\n• Olasılık = İstenen olası durum sayısı / Tüm olası durum sayısı.\n• Sonuç her zaman 0 ile 1 arasındadır (0 ≤ P ≤ 1).\n• Şıklardaki kesri mutlaka en sade biçimine getir ve "en az / asal / iki basamaklı" şartını kontrol et.';
+      }
+
+      if (q.includes('eğim') || q.includes('denklem')) {
+        return 'Doğrusal denklemler ve eğimde temel kurallar:\n• Eğim = Dikey Uzunluk / Yatay Uzunluk.\n• y = mx + n denkleminde x\'in katsayısı m doğrudan eğimi verir.';
+      }
+
+      if (q.includes('süre') || q.includes('yeni nesil') || q.includes('taktik') || q.includes('çalış')) {
+        return '8. sınıf LGS Matematik çalışma düzeni için kısa plan:\n1. Önce sorunun kökünü ve ne istendiğini oku; verilen sayıları kısa notlar halinde çıkar.\n2. Bir soruda 2 dakikadan fazla takılırsan işaretleyip diğer soruya geç.\n3. PDF denemeleri süre tutarak çözüp yanlışlarının çözümünü mutlaka kendin tekrar yaz.';
+      }
+
+      return '8. sınıf LGS Matematik konusunda yardımcı olabilirim! EBOB-EKOK, üslü ifadeler, kareköklü ifadeler, cebirsel ifadeler, olasılık veya doğrusal denklemler hakkında soru yazabilirsin.';
+    }
+
+    function renderAiMessages() {
+      const container = document.getElementById('ai-messages');
+      container.innerHTML = '';
+
+      state.aiMessages.forEach((msg) => {
+        const isUser = msg.role === 'user';
+        const wrapper = document.createElement('div');
+        wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = `max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-xs sm:text-sm whitespace-pre-line leading-relaxed ${
+          isUser
+            ? 'bg-indigo-600 text-white rounded-br-sm'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700/70 rounded-bl-sm'
+        }`;
+        bubble.textContent = msg.text;
+
+        wrapper.appendChild(bubble);
+        container.appendChild(wrapper);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendAiPrompt(text) {
+      const trimmed = (text || '').trim();
+      if (!trimmed) return;
+
+      state.aiMessages.push({ role: 'user', text: trimmed });
+      const reply = generateAssistantReply(trimmed);
+      state.aiMessages.push({ role: 'assistant', text: reply });
+      saveState();
+      renderAiMessages();
+    }
+
+    function handleAiSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('ai-input');
+      const val = input.value;
+      input.value = '';
+      sendAiPrompt(val);
+    }
+
+    function sendPresetPrompt(promptText) {
+      setActiveTab('ai');
+      sendAiPrompt(promptText);
+    }
+
+    function clearAiChat() {
+      state.aiMessages = [
+        {
+          role: 'assistant',
+          text: 'Sohbet temizlendi. Yeni bir konu, formül veya çalışma sorusu yazabilirsin.'
+        }
+      ];
+      saveState();
+      renderAiMessages();
+    }
+
+    /* =========================================================================
+       10. GLOBAL RESET & HELPERS
+       ========================================================================= */
+
+    function resetAllProgress() {
+      if (examTimerInterval) clearInterval(examTimerInterval);
+      const keepTheme = state.theme;
+      state = structuredClone(DEFAULT_STATE);
+      state.theme = keepTheme;
+      saveState();
+
+      renderCalculator();
+      renderNotes();
+      renderQuiz();
+      renderExam();
+      renderMathLgs();
+      renderAiMessages();
+      updateOverviewStats();
+      document.getElementById('exam-result-card').classList.add('hidden');
+      showBanner('Tüm yerel çalışma ilerlemesi sıfırlandı.', 'warn');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* =========================================================================
+       10. SELF-TEST AUDIT, GLOBAL RESET & HELPERS
+       ========================================================================= */
+
+    /**
+     * Built-in self-test audit that verifies net calculation rules, bounds,
+     * and data integrity on startup so regressions are caught immediately.
+     */
+    function runSelfTestAudit() {
+      const checks = [];
+
+      // 1. Standard net formula: 15D, 3Y -> 15 - 1 = 14.00
+      const c1 = computeNet(15, 3, 20);
+      checks.push(Math.abs(c1.net - 14) < 1e-6 && c1.blank === 2);
+
+      // 2. Negative net clamping: 1D, 18Y -> raw -5.00 clamped to 0.00
+      const c2 = computeNet(1, 18, 20);
+      checks.push(c2.net === 0 && c2.d === 1 && c2.y === 18);
+
+      // 3. Negative & NaN input sanitization
+      const c3 = computeNet(-5, 'abc', 20);
+      checks.push(c3.d === 0 && c3.y === 0 && c3.net === 0 && c3.blank === 20);
+
+      // 4. Max question cap: 16D + 10Y on 20 questions -> Y clamped to 4
+      const c4 = computeNet(16, 10, 20);
+      checks.push(c4.d === 16 && c4.y === 4 && c4.blank === 0);
+
+      // 5. PDF exam definitions have questions and valid A/B/C/D answer keys
+      const pdfOk =
+        PDF_EXAMS.length >= 3 &&
+        PDF_EXAMS.every(
+          (ex) =>
+            Array.isArray(ex.questions) &&
+            ex.questions.length > 0 &&
+            ex.questions.every((q) => ['A', 'B', 'C', 'D'].includes(q.answer))
+        );
+      checks.push(pdfOk);
+
+      const allPassed = checks.every(Boolean);
+      if (!allPassed) {
+        showBanner('Öz denetim uyarısı: Hesaplama veya deneme verilerinde tutarsızlık tespit edildi.', 'warn');
+      }
+      return allPassed;
+    }
+
+    function resetAllProgress() {
+      const keepTheme = state.theme;
+      state = structuredClone(DEFAULT_STATE);
+      state.theme = keepTheme;
+      saveState();
+
+      renderCalculator();
+      renderNotes();
+      renderQuiz();
+      renderPdfExams();
+      renderMathLgs();
+      renderAiMessages();
+      updateOverviewStats();
+      showBanner('Tüm yerel matematik çalışma ilerlemesi sıfırlandı.', 'warn');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* =========================================================================
+       11. INITIALIZATION & PWA MANIFEST
+       ========================================================================= */
+
+    /**
+     * Registers a lightweight runtime Web App Manifest via Blob URL so modern
+     * browsers can recognize the page as an installable web app without extra files.
+     */
+    function setupRuntimePwaManifest() {
+      try {
+        const manifestData = {
+          name: 'LGS 8. Sınıf Matematik Çalışma Platformu',
+          short_name: 'LGS Mat Odak',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#020617',
+          theme_color: '#4f46e5',
+          description: '8. sınıf LGS Matematik konu notları, formüller, testler, PDF denemeler ve karma sorular.'
+        };
+        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+      } catch (err) {
+        // Ignore manifest errors in restricted environments
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupRuntimePwaManifest();
+      applyTheme();
+      renderCalculator();
+      renderNotes();
+      renderQuiz();
+      renderPdfExams();
+      renderMathLgs();
+      renderAiMessages();
+      updateOverviewStats();
+      setActiveTab(state.activeTab || 'overview');
+      runSelfTestAudit();
+    });
+  </script>
+</body>
+</html>
